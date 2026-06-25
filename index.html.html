@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Quiz · Lengua Española Cuadernillos 1 y 2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+:root{
+  --bg:#0f1117;--surface:#1a1d27;--card:#22263a;--border:#2e3350;
+  --accent:#6c8ef7;--accent2:#a78bfa;--green:#34d399;--red:#f87171;
+  --text:#e8eaf6;--muted:#8b90b0;--tag-bg:#1e2240;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:60px;}
+.hero{background:linear-gradient(135deg,#1a1d27,#0f1117);border-bottom:1px solid var(--border);padding:40px 20px 32px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:600px;height:300px;background:radial-gradient(ellipse,rgba(108,142,247,.18),transparent 70%);pointer-events:none;}
+.hero-eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(26px,5vw,46px);font-weight:700;color:#fff;line-height:1.15;margin-bottom:10px;}
+.hero-sub{color:var(--muted);font-size:15px;}
+.stats-bar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:5px 12px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:5px;}
+.stat strong{color:var(--text);font-weight:600;}
+#stat-correct strong{color:var(--green);}
+#stat-wrong strong{color:var(--red);}
+.progress-wrap{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px 12px;}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px;}
+.progress-bar-bg{background:var(--border);border-radius:99px;height:6px;overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s ease;width:0%;}
+.filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:16px 20px 8px;}
+.filter-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:99px;padding:6px 14px;font-size:13px;cursor:pointer;transition:all .2s;font-family:inherit;}
+.filter-btn:hover,.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.questions{max-width:900px;margin:0 auto;padding:10px 14px 0;display:flex;flex-direction:column;gap:20px;}
+
+/* SECTION HEADERS */
+.section-header{background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:12px;padding:16px 22px;margin-top:10px;}
+.section-header h2{font-family:'Playfair Display',serif;font-size:20px;color:#fff;margin-bottom:4px;}
+.section-header p{font-size:13px;color:rgba(255,255,255,.75);}
+
+/* PASSAGE BLOCK */
+.passage-block{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.passage-header{background:var(--tag-bg);border-bottom:1px solid var(--border);padding:12px 18px;display:flex;align-items:center;gap:10px;}
+.passage-icon{font-size:20px;}
+.passage-title{font-size:14px;font-weight:700;color:var(--text);}
+.passage-subtitle{font-size:12px;color:var(--muted);margin-top:2px;}
+.passage-body{padding:16px 18px;font-size:14px;line-height:1.75;color:#c5c9e8;}
+.passage-body p{margin-bottom:10px;}
+.passage-body p:last-child{margin-bottom:0;}
+.passage-body .dialogue{color:var(--accent);font-style:italic;}
+.passage-body .source{font-size:12px;color:var(--muted);margin-top:8px;border-top:1px solid var(--border);padding-top:8px;}
+
+/* INFOGRAPHIC STYLE */
+.info-box{background:#161929;border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0;font-size:13.5px;color:#c5c9e8;line-height:1.6;}
+.info-box .info-title{font-weight:700;color:var(--accent);font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.info-row{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.info-row .pct{font-weight:700;color:var(--text);min-width:36px;}
+.info-bar{flex:1;background:var(--border);border-radius:99px;height:8px;overflow:hidden;}
+.info-fill{height:100%;border-radius:99px;background:var(--accent);}
+.info-label{font-size:12px;color:var(--muted);min-width:110px;}
+.recipe-steps{list-style:none;counter-reset:step;}
+.recipe-steps li{counter-increment:step;display:flex;gap:10px;margin-bottom:8px;font-size:13.5px;color:#c5c9e8;}
+.recipe-steps li::before{content:counter(step);background:var(--accent);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.poem-block{font-style:italic;border-left:3px solid var(--accent2);padding-left:14px;color:#c5c9e8;line-height:2;}
+
+/* QUESTION CARD */
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color .2s;}
+.q-card.answered-correct{border-color:var(--green);}
+.q-card.answered-wrong{border-color:var(--red);}
+.q-header{display:flex;align-items:flex-start;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--border);}
+.q-num{background:var(--tag-bg);border:1px solid var(--border);color:var(--accent);font-size:11px;font-weight:700;border-radius:6px;padding:3px 8px;white-space:nowrap;margin-top:2px;flex-shrink:0;}
+.q-meta{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;}
+.q-tag{background:var(--tag-bg);border:1px solid var(--border);color:var(--muted);font-size:11px;border-radius:4px;padding:2px 6px;}
+.q-text{font-size:14.5px;line-height:1.6;color:var(--text);}
+.q-options{display:flex;flex-direction:column;gap:8px;padding:14px 18px 16px;}
+.opt-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:9px;padding:10px 14px;text-align:left;cursor:pointer;font-size:13.5px;color:var(--text);font-family:inherit;transition:all .18s;display:flex;align-items:flex-start;gap:10px;}
+.opt-btn:hover:not(:disabled){border-color:var(--accent);background:#1e2240;}
+.opt-letter{width:24px;height:24px;border-radius:50%;background:var(--tag-bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--accent);flex-shrink:0;margin-top:1px;}
+.opt-btn.correct{background:rgba(52,211,153,.12);border-color:var(--green);}
+.opt-btn.correct .opt-letter{background:var(--green);color:#000;border-color:var(--green);}
+.opt-btn.wrong{background:rgba(248,113,113,.1);border-color:var(--red);}
+.opt-btn.wrong .opt-letter{background:var(--red);color:#fff;border-color:var(--red);}
+.opt-btn:disabled{cursor:default;}
+.q-feedback{display:none;margin:0 18px 14px;padding:10px 13px;border-radius:8px;font-size:13px;line-height:1.5;}
+.q-feedback.show{display:block;}
+.q-feedback.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);color:var(--green);}
+.q-feedback.fail{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:#fca5a5;}
+.results-panel{display:none;max-width:900px;margin:30px auto;padding:0 14px;}
+.results-panel.show{display:block;}
+.results-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:36px 24px;text-align:center;}
+.results-score{font-family:'Playfair Display',serif;font-size:72px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin-bottom:8px;}
+.results-label{color:var(--muted);font-size:16px;margin-bottom:24px;}
+.results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:26px;}
+.results-stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 8px;}
+.results-stat .num{font-size:28px;font-weight:700;}
+.results-stat .lbl{font-size:12px;color:var(--muted);margin-top:3px;}
+.results-stat.g .num{color:var(--green);}
+.results-stat.r .num{color:var(--red);}
+.results-stat.b .num{color:var(--accent);}
+.btn-retry{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:10px;padding:12px 30px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .2s;}
+.btn-retry:hover{opacity:.88;}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-eyebrow">Pruebas Nacionales · República Dominicana</div>
+  <h1>Lengua Española — Quiz Combinado</h1>
+  <div class="hero-sub">Cuadernillos 1 y 2 · Sexto Secundaria · Primera Convocatoria, Junio 2024</div>
+</div>
+<div class="stats-bar">
+  <div class="stat">📋 Preguntas: <strong id="s-total">0</strong></div>
+  <div class="stat">✏️ Respondidas: <strong id="s-ans">0</strong></div>
+  <div class="stat" id="stat-correct">✅ Correctas: <strong id="s-ok">0</strong></div>
+  <div class="stat" id="stat-wrong">❌ Incorrectas: <strong id="s-fail">0</strong></div>
+</div>
+<div class="progress-wrap">
+  <div class="progress-label"><span>Progreso</span><span id="prog-pct">0%</span></div>
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-bar"></div></div>
+</div>
+<div class="filters">
+  <button class="filter-btn active" onclick="filterQ('all',this)">Todas</button>
+  <button class="filter-btn" onclick="filterQ('C1',this)">Cuadernillo 1</button>
+  <button class="filter-btn" onclick="filterQ('C2',this)">Cuadernillo 2</button>
+  <button class="filter-btn" onclick="filterQ('pendiente',this)">Sin responder</button>
+  <button class="filter-btn" onclick="filterQ('correcta',this)">Correctas</button>
+  <button class="filter-btn" onclick="filterQ('incorrecta',this)">Incorrectas</button>
+</div>
+<div class="questions" id="qc"></div>
+<div class="results-panel" id="results-panel">
+  <div class="results-card">
+    <div class="results-score" id="res-pct">0%</div>
+    <div class="results-label">Puntuación final</div>
+    <div class="results-grid">
+      <div class="results-stat g"><div class="num" id="res-ok">0</div><div class="lbl">Correctas</div></div>
+      <div class="results-stat r"><div class="num" id="res-fail">0</div><div class="lbl">Incorrectas</div></div>
+      <div class="results-stat b"><div class="num" id="res-total">0</div><div class="lbl">Total</div></div>
+    </div>
+    <button class="btn-retry" onclick="retryQuiz()">🔄 Intentar de nuevo</button>
+  </div>
+</div>
+<script>
+// ─── PASSAGES ────────────────────────────────────────────────────────────────
+const PASSAGES = {
+  primer_amor: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">📖</span><div><div class="passage-title">Mi primer amor</div><div class="passage-subtitle">Texto literario narrativo · Preguntas 1–3 (C1)</div></div></div>
+      <div class="passage-body">
+        <p>Ella era encantadora. ¡Qué digo encantadora! Era una de las mujeres más bonitas de Santiago. Pero de eso yo no me daba cuenta. Yo la encontraba bonita — ocurría que lo era extremadamente —. Esto no era más que una coincidencia. Tenía una sonrisa adorable y ojos acariciadores. Soñaba con ella. ¿Decírselo? Antes la muerte. ¿Entonces? Probárselo.</p>
+        <p>Hacer ahorros durante toda la semana y cometer una locura el domingo siguiente. Hice ahorros y cometí esta locura. Trescientos pesos: un enorme ramo de rosas. ¡Era magnífico! Era el más bello ramo de rosas que se haya visto nunca. Me hacían falta dos manos para llevarlo. Mi plan: llegar a su casa a las dos y solicitar verla. La cosa no fue fácil. Estaba ocupada.</p>
+        <p>La camarera me condujo a la habitación. Se estaba peinando para salir. Entré con el corazón en un brinco.</p>
+        <p class="dialogue">— ¡Hola! ¿Para qué quieres verme? —.</p>
+        <p>No se había vuelto aún. No había visto el ramo, no podía comprender.</p>
+        <p class="dialogue">— Para esto, señora —. Y le tendí mis trescientos pesos de rosas.</p>
+        <p class="dialogue">— ¡Oh, qué bonitas! —.</p>
+        <p>Me pareció que la partida estaba ganada. Me había aproximado a ella, temblando. Cogió entre sus manos mi ramo como se coge la cabeza de un niño y lo llevó a su bello rostro como para besarlo.</p>
+        <p class="dialogue">— ¡Y huele bien! —. Luego, añadió despidiéndome: — Dale las gracias de mi parte a tu papá —.</p>
+        <div class="source">Tomado y adaptado de: http://www.cuentosbonitos.com/159miprimeramor.html</div>
+      </div>
+    </div>`,
+
+  ciudad_campo: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">🏙️</span><div><div class="passage-title">La vida en la ciudad y la vida en el campo</div><div class="passage-subtitle">Texto argumentativo · Preguntas 4–6 (C1)</div></div></div>
+      <div class="passage-body">
+        <p>Las instalaciones y las oportunidades para avanzar son mayores en la vida urbana que lo que encontramos en la vida rural, pero existe un problema agudo de contaminación, ruido, falta de suministro de agua adecuado, tapones en el tránsito, hacinamiento y delincuencia en las ciudades. Y aunque faltan instalaciones modernas en las áreas rurales, el aire puro y la paz son beneficiosos para la salud de las personas que viven allí.</p>
+        <p>Los campos son un espejo de la cultura y el patrimonio cultural de un pueblo. Además de un mayor acercamiento a la identidad propia de una nación, se disfruta del sol, la vegetación y la tranquilidad, y la gente, por lo general, es muy cálida y amigable.</p>
+        <p>La vida urbana, en cambio, está llena de desafíos difíciles. En su mayoría, las personas que viven en las ciudades pueden aprovechar las últimas comodidades e instalaciones de vanguardia. No obstante, siempre están ocupados y ocupados con una cosa o la otra todo el tiempo. Lamentablemente, no tienen tiempo ni siquiera para conocer a sus vecinos, amigos y parientes.</p>
+        <div class="source">Tomado y adaptado de: https://ortografia.com.es/ejemplos-de-textos-argumentativos/</div>
+      </div>
+    </div>`,
+
+  crocante: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">🍽️</span><div><div class="passage-title">Crocante de Papa y Batata</div><div class="passage-subtitle">Texto instruccional / receta · Preguntas 7–9 (C1) y 31–33 (C1)</div></div></div>
+      <div class="passage-body">
+        <p><strong>INGREDIENTES:</strong> Papas 600g · Batatas 600g · Ajo x2 · Berenjenas 1 · Pepino · Tomillo c/n · Queso crema 400g · Almidón de maíz 1 cda · Semillas de sésamo · Sal y pimienta · Aceite de oliva · Mix de hongos 300g</p>
+        <div class="info-box" style="margin:10px 0;">
+          <div class="info-title">📋 Pasos de preparación</div>
+          <ol class="recipe-steps">
+            <li>Pelar las papas y las batatas. Rallar y mezclar ambas, luego incorporar el almidón amasado con las manos.</li>
+            <li>Salpimentar y formar un disco de 8 cm de diámetro.</li>
+            <li>Cocinar en sartén con aceite de oliva, de los dos lados.</li>
+            <li>Cortar en cubos los vegetales. Saltear en aceite y ajo hasta que estén tiernos. Salpimentar.</li>
+            <li>Colocar una base de crocante de papa y batata, sobre ella el salteado y luego un poco de queso crema con semillas de sésamo.</li>
+          </ol>
+        </div>
+        <div class="info-box" style="margin-top:10px;">
+          <div class="info-title">🔢 Capas del plato (de abajo hacia arriba)</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+            <div style="display:flex;align-items:center;gap:8px;"><span style="background:var(--accent);color:#fff;border-radius:4px;padding:2px 8px;font-weight:700;">①</span> Base de crocante</div>
+            <div style="display:flex;align-items:center;gap:8px;"><span style="background:var(--accent2);color:#fff;border-radius:4px;padding:2px 8px;font-weight:700;">②</span> Salteado de vegetales</div>
+            <div style="display:flex;align-items:center;gap:8px;"><span style="background:var(--green);color:#000;border-radius:4px;padding:2px 8px;font-weight:700;">③</span> Queso crema + semillas de sésamo</div>
+          </div>
+        </div>
+        <div class="source">www.julianacuervo.com</div>
+      </div>
+    </div>`,
+
+  romeo: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">🐸</span><div><div class="passage-title">Romeo, la rana acuática de Sehuencas, encuentra pareja y puede salvar a su especie</div><div class="passage-subtitle">Texto informativo · Preguntas 10–12 (C1)</div></div></div>
+      <div class="passage-body">
+        <p>Han pasado más de 10 años desde que Romeo, la última rana acuática de Sehuencas (Telmatobius yuracare) que se conoce, tuvo una pareja. Sin embargo, la suerte de este soltero afortunado acaba de cambiar drásticamente.</p>
+        <p>En una expedición a un bosque nublado de Bolivia, un grupo de investigadores redescubrió en la naturaleza a la rana acuática de Sehuencas y rescató a cinco individuos para un programa de conservación.</p>
+        <p>"Es un sentimiento increíble", dijo Teresa Camacho Badani, líder de la expedición. "Gracias a todos los que creen en el amor verdadero y a los que donaron en el día de San Valentín del año pasado para financiar la expedición, hemos encontrado una pareja para Romeo y podemos establecer un programa de cría para su conservación con más de una pareja".</p>
+        <p>Las ranas acuáticas de Sehuencas que se encontraron serán las fundadoras de un programa de cría de conservación en Bolivia. Esto forma parte de una iniciativa más amplia para que esta y otras especies vuelvan del borde de la extinción.</p>
+        <p>"Ahora comienza el verdadero trabajo: sabemos cómo cuidar con éxito a esta especie en cautiverio, pero ahora aprenderemos acerca de su reproducción", agregó Teresa Camacho Badani. "También volveremos al campo para comprender mejor a esta especie y buscar más ejemplares. Si los encontramos, investigaremos cuántos más existen, dónde están y cuáles son las amenazas que enfrentan".</p>
+        <p>Lo que investigadores como Teresa aprendan en el campo les ayudará a desarrollar un plan para proteger y restaurar el hábitat de la especie. Esto ayudará a los anfibios que todavía viven allí y, ojalá, a la prolífica descendencia de Romeo.</p>
+        <div class="source">Tomado y adaptado de: https://www.ngenespanol.com/animales/romeo-rana-acuatica-de-sehuencas-encuentra-pareja-salvar-especie/</div>
+      </div>
+    </div>`,
+
+  perdedor: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">🥊</span><div><div class="passage-title">Retrato de un perdedor</div><div class="passage-subtitle">Crónica · Preguntas 13–15 (C1) y 25–27 (C2)</div></div></div>
+      <div class="passage-body">
+        <p>A Víctor Regino no le preocupa que esta noche, cuando regrese al ring después de un retiro de trece años, el público le grite anciano o el rival le desencaje la mandíbula: a él sólo le interesan los mil quinientos pesos de la paga, con los cuales podrá restablecer mañana su pequeño taller de suapers.</p>
+        <p>Son las cinco de la tarde y nos encontramos en un restaurante del centro de Santiago. Regino cena temprano porque quiere evitar sentirse aletargado durante la pelea, que comenzará dentro de tres horas. Por cierto, hoy le ha tocado adelantar el horario de todas sus comidas: desayunó a las cinco de la madrugada y almorzó a las once de la mañana. Mientras retira la remolacha del plato con un gesto de repulsión, advierte que no le gustaría que su hija Yoeris, de quince años, asistiera esta noche al coliseo. Luego sorbe su jugo de toronja, mira de reojo hacia el televisor. Regino agarra el cuchillo con la mano izquierda y el tenedor, con la derecha. Corta la carne en rodajas toscas, que engulle despacio.</p>
+        <p>De pronto, saca del bolsillo de su camisa un trozo de papel en el que tiene anotados los materiales que comprará con el dinero del combate: treinta libras de algodón, quince yardas de lycra y veinte palos de madera. Su idea es reanudar la producción mañana mismo, antes del mediodía. El resultado de la contienda le tiene sin cuidado, porque él ya decidió que, al final de esta misma noche, volverá a colgar los guantes. A los treinta y siete años — admite, con un gesto de resignación —, sería absurdo que le apostara su futuro al boxeo.</p>
+        <div class="source">Tomado y adaptado de: https://lasvocessalvajes.wordpress.com/2014/03/24/fragmentos-de-cronicas/</div>
+      </div>
+    </div>`,
+
+  plastico: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">🌊</span><div><div class="passage-title">En el 2050, los mares serán de plástico</div><div class="passage-subtitle">Texto argumentativo · Preguntas 16–18 (C1) y 28–30 (C2)</div></div></div>
+      <div class="passage-body">
+        <p><strong>Párrafo 1:</strong> El océano se ha convertido en un contenedor gigantesco de basura. Más de ocho millones de toneladas de plástico llegan a los mares de la Tierra cada año, de acuerdo con un reciente estudio publicado por el Programa de las Naciones Unidas para el Medio Ambiente (Unep, su sigla en inglés). Esta cifra equivale a verter un camión de basura de plástico cada minuto.</p>
+        <p><strong>Párrafo 2:</strong> Debido a la preocupación que genera la presencia de plástico en los mares, los gobiernos y varias organizaciones internacionales han empezado a tomar medidas para contener la contaminación de las bolsas plásticas, que son el elemento principal de este daño ecológico que amenaza a unas 600 especies de animales marinos. En febrero de 2019, la Unep lanzó la campaña Clean Seas (Mares Limpios), una iniciativa global que busca atacar las principales fuentes de basura marina para el 2022. La idea es que tanto los gobiernos como las industrias y los consumidores se alineen para reducir la producción y el uso excesivo de plástico.</p>
+        <p><strong>Párrafo 3:</strong> Un estudio, adelantado en el marco de esta campaña, revela que este material está causando graves daños, que en términos económicos representan unos $8,100 millones de dólares anuales. Los principales afectados son los ecosistemas marinos, la pesca y el turismo.</p>
+        <p><strong>Párrafo 4:</strong> El impacto del plástico es tan grave que, según estimaciones hechas por la Unep, para el 2050 los océanos tendrán más plástico que peces y aproximadamente el 99 por ciento de las aves marinas lo tendrán en sus sistemas digestivos. Por lo anterior, es necesario realizar cambios profundos en nuestra forma de vivir. Debemos, en la medida de lo posible, evitar el uso del plástico en nuestra vida diaria. Sólo así podremos prevenir que las generaciones futuras naveguen en mares donde nadarán bolsas y recipientes, en lugar de peces.</p>
+        <div class="source">Tomado y adaptado: https://www.eltiempo.com/vida/medio-ambiente/informe-de-la-onu-sobre-contaminacion-del-mar-por-plastico-78184</div>
+      </div>
+    </div>`,
+
+  basura: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">♻️</span><div><div class="passage-title">Hay que darles otra oportunidad — Recicla y separa tu basura</div><div class="passage-subtitle">Infografía · Preguntas 19–21 (C1) y 31–33 (C2)</div></div></div>
+      <div class="passage-body">
+        <div class="info-box">
+          <div class="info-title">❓ ¿Qué es la basura?</div>
+          <p>Son <strong>residuos sólidos</strong> que al mezclarse pierden posibilidades de ser reutilizados o reciclados.</p>
+        </div>
+        <div class="info-box">
+          <div class="info-title">🌍 Impacto ambiental</div>
+          <p>Casi el <strong>30%</strong> de la basura que se genera queda en tiraderos clandestinos, barrancos, cuerpos de agua o dispersa en las calles. Produce: contaminación del agua, contaminación de los suelos, contaminación del aire, consumo de energía.</p>
+        </div>
+        <div class="info-box">
+          <div class="info-title">📦 Aplica las 3 RRR</div>
+          <p><strong>REDUCE:</strong> Compra sólo lo necesario, elige productos duraderos, con menos empaques y compacta residuos.</p>
+          <p><strong>REUTILIZA:</strong> Encuentra nuevo uso a lo que tiras para alargar la vida de los residuos.</p>
+          <p><strong>RECICLA:</strong> Separa los residuos para que las industrias transformen el vidrio, aluminio, papel o plásticos en materiales nuevamente útiles a fin de no extraer más recursos de la naturaleza.</p>
+        </div>
+        <div class="info-box">
+          <div class="info-title">📊 Proporciones por peso en una bolsa de basura</div>
+          <div class="info-row"><span class="info-label">Materia orgánica</span><div class="info-bar"><div class="info-fill" style="width:46%;background:#34d399;"></div></div><span class="pct">46%</span></div>
+          <div class="info-row"><span class="info-label">Papel y cartón</span><div class="info-bar"><div class="info-fill" style="width:22%;background:#6c8ef7;"></div></div><span class="pct">22%</span></div>
+          <div class="info-row"><span class="info-label">Plásticos</span><div class="info-bar"><div class="info-fill" style="width:12%;background:#f87171;"></div></div><span class="pct">12%</span></div>
+          <div class="info-row"><span class="info-label">Vidrio</span><div class="info-bar"><div class="info-fill" style="width:8%;background:#a78bfa;"></div></div><span class="pct">8%</span></div>
+          <div class="info-row"><span class="info-label">Otros materiales</span><div class="info-bar"><div class="info-fill" style="width:8%;background:#8b90b0;"></div></div><span class="pct">8%</span></div>
+          <div class="info-row"><span class="info-label">Metales</span><div class="info-bar"><div class="info-fill" style="width:4%;background:#fbbf24;"></div></div><span class="pct">4%</span></div>
+        </div>
+        <div class="source">Tomado de: https://images.app.goo.gl/bWWemUmWuRTxpPHu8</div>
+      </div>
+    </div>`,
+
+  cola: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">🥤</span><div><div class="passage-title">El ciudadano Cola</div><div class="passage-subtitle">Artículo de opinión · Preguntas 22–24 (C1) y 34–36 (C2)</div></div></div>
+      <div class="passage-body">
+        <p>Recientemente me topé con el libro <em>El ciudadano Cola: La construcción del capitalismo de Bartow Elmore</em> y pensé, equivocadamente, que recibiría una versión de lo bueno, lo malo y lo feo sobre esta famosa compañía de gaseosa.</p>
+        <p>En lugar de cumplir con la promesa de explicar cómo "una patente de una medicina, creada en una pequeña farmacia sureña en 1886 se convirtió en uno de los artículos de marca más famosas de la historia humana", Elmore, historiador de la Universidad de Alabama, usa 432 páginas para pintar la Cola como una especie de Satán. Un criminal corporativo que engulle agua y saquea el medio ambiente, y que no se detiene ante nada a fin de "vender más, no menos". Como si cualquier empresa con fines de lucro no hiciera lo mismo.</p>
+        <p>El autor, sin embargo, menciona pocas veces a los clientes de la Cola. Al principio, los aficionados a la Cola ahorraban 5 centavos para una bebida de 8 onzas. Y después, en el curso del siglo, millones de personas se convirtieron en el tipo de consumidores que no sólo desearon más Cola, sino que la exigieron y la utilizaron para reemplazar bebidas más nutritivas.</p>
+        <p>Mucho más interesante es la atención de Elmore al detalle cuando relata cómo evolucionó la Cola como respuesta a la presión del consumidor y del gobierno, primero para despojar a la bebida de cocaína y después para disminuir la cantidad masiva de cafeína.</p>
+        <p>Finalmente, aunque eficaz para detallar los efectos negativos para el medio ambiente y para la salud de una empresa que en 2012 vendió una Cola personal por cada cuatro personas en el planeta por día, Elmore podría haber incluido más ejemplos de otros gigantes de la industria alimenticia para ilustrar cómo Cola es una pequeña pieza en el engranaje de la cadena alimenticia industrializada.</p>
+        <div class="source">Tomado y adaptado de: Esther J. Cepeda (2016). http://syndication.washingtonpost.com/esther-cepeda-spanish.</div>
+      </div>
+    </div>`,
+
+  luis_pie: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">🌿</span><div><div class="passage-title">Luis Pie</div><div class="passage-subtitle">Texto literario · Preguntas 25–27 (C1) y 1–3 (C2)</div></div></div>
+      <div class="passage-body">
+        <p>A eso de las siete la fiebre aturdía al haitiano Luis Pie. Además de que sentía la pierna endurecida, golpes internos le sacudían la ingle. Medio ciego por el dolor de cabeza y la debilidad, Luis Pie se sentó en el suelo, sobre las secas hojas de la caña, rayó un fósforo y trató de ver la herida. Allí estaba, en el dedo grueso de su pie derecho. Se trataba de una herida que no alcanzaba la pulgada, pero estaba llena de lodo. Se había cortado el dedo la tarde del día anterior, al pisar un pedazo de hierro viejo mientras tumbaba caña en la colonia Josefita.</p>
+        <p>Un golpe de aire apagó el fósforo, y el haitiano encendió otro. Quería estar seguro de que el mal le había entrado por la herida y no que se debía a obra de algún desconocido que deseaba hacerle daño. Escudriñó la pequeña cortada, con sus ojos cargados por la fiebre, y no supo qué responderse; después quiso levantarse y andar, pero el dolor había aumentado a tal grado que no podía mover la pierna.</p>
+        <p>Esto ocurría el sábado, al iniciarse la noche. Luis Pie pegó la frente al suelo, buscando el fresco de la tierra, y cuando la alzó de nuevo le pareció que había transcurrido mucho tiempo. Hubiera querido quedarse allí descansando; mas de pronto el instinto le hizo sacudir la cabeza.</p>
+        <div class="source">Tomado y adaptado de: http://www.lapurpuradetiro.com.ar/lapurpur/index.php/numeros-anteriores/item/833-tres-cuentos-cortos-de-juan-bosch</div>
+      </div>
+    </div>`,
+
+  melancolia: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">💭</span><div><div class="passage-title">Tratado de culinaria para mujeres tristes</div><div class="passage-subtitle">Texto argumentativo/reflexivo · Preguntas 28–30 (C1) y 4–6 (C2)</div></div></div>
+      <div class="passage-body">
+        <p>No dejes que te receten alegría, como quien ordena una temporada de antibióticos o cucharadas de agua de mar a estómago vacío. Si dejas que traten tu tristeza como una perversión, o en el mejor de los casos como una enfermedad, estás perdida: además de estar triste te sentirás culpable. Y no tienes la culpa de estar triste. ¿No es normal sentir dolor cuando te cortas? ¿No arde la piel si te dan un latigazo?</p>
+        <p>Pues así el mundo, la vaga sucesión de los hechos que acontecen (o de los que no pasan) crean un fondo de melancolía. Ya lo decía el poeta Leopardi: "Como el aire llena los espacios entre los objetos, así la melancolía llena los intervalos entre un gozo y otro".</p>
+        <div class="source">Tomado de: Abad Faciolince, Héctor. Tratado de culinaria para mujeres tristes. Bogotá: Alfaguara. 1997 p. 5.</div>
+      </div>
+    </div>`,
+
+  senor_papas: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">🥔</span><div><div class="passage-title">El señor de las papas</div><div class="passage-subtitle">Texto informativo/descriptivo · Preguntas 34–36 (C1) y 10–12 (C2)</div></div></div>
+      <div class="passage-body">
+        <p>Julio Hancco es un campesino de los Andes que cultiva trescientas variedades de papa, y reconoce a cada una por su nombre: la que hace llorar a la nuera, la cuerno de vaca, el gorro viejo remendado, la zapatilla dura, la mano moteada de puma, la nariz de llama negra, la huevo de cerdo. No son nombres en latín sino nombres que eligen los campesinos para clasificar las papas por su apariencia, su sabor, su carácter, su relación con las demás cosas. Casi todas las variedades de papas que Hancco produce a más de cuatro mil metros de altura, en sus tierras del Cusco, ya tienen su nombre. Pero a veces siembra una papa nueva o una que ha perdido su identidad con el tiempo, y El Señor de las Papas puede nombrarla.</p>
+        <p>La papa es el primer vegetal que la NASA cultivó en el espacio por su capacidad para adaptarse a distintos ambientes. Es el cultivo no cereal más importante y más extendido en el mundo. La planta que produce mayor cantidad de alimento por hectárea que cualquier otro cultivo. El tesoro enterrado de los Andes que salvó del hambre a Europa. El alimento principal de las tropas de Napoleón. La base de la tortilla española, los ñoquis italianos, los knishes judíos, el puré francés, el primitivo vodka ruso. El manjar que en el siglo XIX Thomas Jefferson servía frito, cortado en bastones, a sus invitados en la Casa Blanca. La raíz de la flor morada que María Antonieta lucía en el cabello para pasear por los jardines de Versalles.</p>
+        <div class="source">Tomado y adaptado de: "El señor de las papas", por Eliezer Budasoff, Etiqueta Negra</div>
+      </div>
+    </div>`,
+
+  selfie: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">📸</span><div><div class="passage-title">Cómo tomar una buena foto</div><div class="passage-subtitle">Texto instructivo · Preguntas 37–42 (C1)</div></div></div>
+      <div class="passage-body">
+        <div class="info-box">
+          <div class="info-title">1er paso — Coloca tu cara en una esquina del encuadre</div>
+          <p>Los buenos selfies encuadran la foto de tal manera que sea estéticamente agradable. Encuadrar tu cara en el medio, por lo general no es la mejor composición. En cambio, considera colocarte en la esquina superior derecha o en la superior izquierda.</p>
+          <p>• Trata de ubicar los ojos aproximadamente a un tercio del camino desde la parte superior de la foto. También deben estar a un lado, no en el medio.</p>
+        </div>
+        <div class="info-box">
+          <div class="info-title">2do paso — Encuentra la mejor luz</div>
+          <p>Una buena iluminación puede hacer que los selfies se vean mejor. Las luces <strong>fluorescentes</strong> por lo general no son las más favorecedoras, mientras que la luz suave y dorada te dará un mejor selfie. Posar afuera, o cerca de una ventana, puede darte una gran iluminación.</p>
+          <p>• Cuando tomes una foto bajo la luz solar directa, trata de bloquear el sol con la cabeza. De esa forma, no entrecerrará los ojos y el sol iluminará tu cabello como un halo. (Meteoro luminoso. Círculo de luz difusa en torno de un cuerpo).</p>
+        </div>
+        <div class="info-box">
+          <div class="info-title">3er paso — Sostén algo blanco en el encuadre</div>
+          <p>Para hacer un buen balance de colores, sostén un objeto blanco dentro del encuadre del selfie. Esto ayudará a la cámara a encontrar el balance adecuado de los tonos fríos y los tonos cálidos. Sostén una servilleta, un trozo de papel u otro objeto blanco dentro del encuadre. Elimínalo de la imagen una vez que hayas tomado la foto.</p>
+          <p>• Si vas a usar una camisa, un sombrero o lentes de sol blancos, no debes preocuparte por el balance de colores.</p>
+        </div>
+        <div class="info-box">
+          <div class="info-title">4to paso — Usa un palito selfie</div>
+          <p>Un palito selfie te permitirá captar más de tu figura y el fondo en el encuadre. Tienden a hacer que las personas salgan delgadas debido a que pueden sostener la cámara a una gran altura.</p>
+          <p>• Si vas a usar el palito selfie sostenlo arriba e inclina la cara hacia la cámara.</p>
+        </div>
+        <div class="source">Coescrito por: Personal de wikiHow / Redactor de wikiHow. Tomado y adaptado de: https://es.wikihow.com/posar-para-un-selfie</div>
+      </div>
+    </div>`,
+
+  dias_perdidos: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">📦</span><div><div class="passage-title">Los días perdidos</div><div class="passage-subtitle">Texto literario · Preguntas 13–15 (C2)</div></div></div>
+      <div class="passage-body">
+        <p>Una noche, el ingeniero Ernst Kasirra llegó a casa después de una dura jornada de trabajo. Mientras descansaba, se sorprendió al ver salir por la parte de atrás de su casa a un operario que llevaba al hombro una voluminosa caja. El hombre la cargó en un camión, en cuyo interior se alineaban no pocas cajas idénticas. Al parecer se trataba de la última caja. El operario, antes de que Ernst pudiera preguntarle qué andaba haciendo, ascendió a la cabina del camión y tomó calle adelante, hacia la carretera.</p>
+        <p>Durante horas, Ernst le siguió en el coche, por carreteras desconocidas que se deshacían en estrechos solitarios, entre colinas que nunca había visto.</p>
+        <p>Ya era la hora anterior al alba cuando el camión se detuvo junto a un barranco bastante <strong>escarpado</strong> y el operario saltó fuera de la cabina, abrió el camión y comenzó a arrojar metódicamente las cajas al fondo del barranco. Ernst detuvo el coche a pocos metros y comprobó que en el fondo del barranco se apilaban, en desorden, cientos de cajas todas iguales.</p>
+        <p class="dialogue">— ¡Espere! —, gritó Ernst al operario, que ya casi había vaciado el camión. — ¿Qué significa todo esto? Le he visto sacar esas cajas de mi casa. ¿Qué hay dentro?</p>
+        <p>El operario, sin abandonar su labor, respondió:</p>
+        <p class="dialogue">— ¿No lo sabes? Son los días.</p>
+        <p class="dialogue">— Son los días —, repitió éste, impertérrito.</p>
+        <p class="dialogue">— ¿Qué días?</p>
+        <p class="dialogue">— Tus días, tus días perdidos. ¿No quieres verlos?</p>
+        <p>Ernst se aventuró por la empinada ladera del barranco y llegó, no sin apuros, hasta las primeras cajas. Abrió la primera: en ella vio a su hermano Josué en la cama de un hospital, solo, y con aspecto de profundo abatimiento, pues Ernst no tuvo tiempo de ir a verle. Abrió otra, al azar; pudo ver la vieja casa del Abruzzo y a Duk, el fiel mastín, ya pura piel y huesos, amarrado a la verja, esperándole; pero él nunca tuvo tiempo de ir a la vieja casa. En la tercera caja encontró una calle lluviosa, una tarde de otoño, y a Chiara que se marchaba llorando, y él ni siquiera le pidió que volviese. Ernst miró hacia arriba y vio la silueta del operario que se recortaba en la cresta del barranco contra el cielo rojizo, erguida y oscura, como la de un justiciero.</p>
+        <p class="dialogue">— Escúcheme. Déjeme llevar estos tres días. Sólo esos. Le pagaré lo que me pida, soy un hombre muy rico.</p>
+        <p>El operario no respondió y se limitó a mirar hacia arriba, haciendo un gesto, como señalando un punto indefinible o como si quisiera decir que ya era demasiado tarde. En un momento, mientras el sol se alzaba, desapareció, pareció hacerse traslúcido, disolverse en el aire, y con él desaparecieron el camión y todas las cajas, y Ernst se quedó solo en el fondo del barranco.</p>
+        <div class="source">Biblioteca Digital de Aquiles Julián 11-Los siete mensajeros -Dino Buzzati https://docs.google.com/viewer? (Adaptación)</div>
+      </div>
+    </div>`,
+
+  pascal: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">🧠</span><div><div class="passage-title">Guerra intestina del hombre entre la razón y las pasiones</div><div class="passage-subtitle">Texto filosófico (Pascal) · Preguntas 16–18 (C2)</div></div></div>
+      <div class="passage-body">
+        <div class="poem-block">
+          <p>Guerra intestina del hombre entre la razón y las pasiones.</p>
+          <p>Si no tuviera más que la razón sin pasiones,</p>
+          <p>Si no tuviera más que las pasiones sin razón,</p>
+          <p>Pero, al tener lo uno y lo otro, no puede estar sin guerra,</p>
+          <p>pues no puede tener paz con lo uno sin tener guerra con lo otro.</p>
+          <p>Así, está siempre dividido y opuesto a sí mismo.</p>
+        </div>
+        <p style="margin-top:12px;">Esta guerra interior de la razón contra las pasiones ha hecho que los que han querido tener paz se hayan dividido en dos sectas. Unos han querido renunciar a las pasiones y llegar a ser dioses; otros han querido renunciar a la razón y llegar a ser bestias. Pero no lo han conseguido ni unos ni otros; pues, la razón permanece siempre que señala la bajeza y la injusticia de los seres pasionales; además, las pasiones están siempre vivas en los que quieren renunciar a ellas.</p>
+        <div class="source">Tomado de: Pascal, B (2009). Pensamientos. Madrid, España: Alianza Editorial.</div>
+      </div>
+    </div>`,
+
+  planeta: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">🌱</span><div><div class="passage-title">Instrucciones básicas para el cuidado del planeta</div><div class="passage-subtitle">Infografía · Preguntas 19–21 (C2)</div></div></div>
+      <div class="passage-body">
+        <div class="info-box">
+          <div class="info-title">📋 Las 10 instrucciones</div>
+          <ol style="padding-left:18px;line-height:2;font-size:13.5px;">
+            <li>No tires ni dejes desechos ni basura en el suelo.</li>
+            <li>Utiliza el agua responsablemente.</li>
+            <li>Inicia un huerto en casa.</li>
+            <li>Desconecta los aparatos eléctricos que no uses.</li>
+            <li>Separa los residuos sólidos en orgánicos e inorgánicos.</li>
+            <li>Usa focos ahorradores.</li>
+            <li>Reduce tu consumo, recicla y reutiliza todo lo que puedas.</li>
+            <li>Adquiere productos locales.</li>
+            <li>Fomenta el comercio justo.</li>
+            <li>Transpórtate en bici.</li>
+          </ol>
+        </div>
+        <div class="source">www.hombrenaturaleza.org.mx · Diseño: TROTAMUNDOS</div>
+      </div>
+    </div>`,
+
+  nasa: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">🚀</span><div><div class="passage-title">La NASA descubre un nuevo sistema solar con siete planetas que podrían albergar vida</div><div class="passage-subtitle">Texto informativo · Preguntas 22–24 (C2)</div></div></div>
+      <div class="passage-body">
+        <p><strong>Introducción:</strong> La vida puede haber evolucionado en al menos tres planetas en un sistema solar recientemente descubierto y que se encuentra a tan solo 39 años luz de la Tierra, ha anunciado este miércoles la NASA en una rueda de prensa convocada de manera repentina.</p>
+        <p>Los científicos han descubierto al menos siete planetas del tamaño de la Tierra que <u>orbitan</u> alrededor de la estrella enana fría conocida como TRAPPIST-1. Los seis planetas interiores se encuentran en una zona templada donde las temperaturas de la superficie varían de cero a 100 grados Celsius.</p>
+        <p>Se cree que al menos tres de estos mundos podrían contar con océanos, lo que aumenta la probabilidad de albergar vida.</p>
+        <p>"El descubrimiento de múltiples planetas rocosos con temperaturas de superficie que permiten la presencia de agua líquida hacen de este sorprendente sistema un futuro objetivo en la búsqueda de vida", declaró el astrónomo británico Chris Copperwheat.</p>
+        <p>Por su parte, el administrador asociado del Directorio de Misiones Científicas de la NASA, Thomas Zurbuchen, ha afirmado que el descubrimiento podría significar que "el hallazgo de una segunda Tierra no es una cuestión de 'si', sino de 'cuándo'".</p>
+        <p><strong>Debido a que</strong> el sistema está tan cerca de la Tierra, los astrónomos pueden estudiar las atmósferas de los planetas con relativa facilidad, lo que podría revelar una asombrosa diversidad de mundos cubiertos de rocas o de hielo. Ningún otro sistema estelar conocido contiene un número tan grande de planetas del tamaño de la Tierra y probablemente rocosos, señalan los científicos.</p>
+        <div class="source">Tomado de: https://actualidad.rt.com/actualidad/231719-nasadescubrir-sistema-solar-oportunidades-vida</div>
+      </div>
+    </div>`,
+
+  julia: `
+    <div class="passage-block">
+      <div class="passage-header"><span class="passage-icon">📚</span><div><div class="passage-title">La tía Julia y el escribidor — Reseña literaria</div><div class="passage-subtitle">Reseña literaria · Preguntas 37–42 (C2)</div></div></div>
+      <div class="passage-body">
+        <p><strong>Título:</strong> La tía Julia y el escribidor<br><strong>Autor:</strong> Mario Vargas Llosa</p>
+        <p><strong>Introducción:</strong> La tía Julia y el escribidor es una novela corta del <strong>escritor</strong> peruano Mario Vargas Llosa, publicada en 1977. La obra cuenta la historia de un joven escritor llamado Varguitas, quien se enamora de su tía política Julia y lucha contra las convenciones sociales para estar juntos.</p>
+        <p><strong>Cuerpo:</strong> La novela corta destaca por su estilo ágil y entretenido, así como por la profundidad de sus personajes. Vargas Llosa utiliza un lenguaje sencillo pero efectivo para transmitir las emociones y pensamientos de los protagonistas, lo cual hace que el lector se identifique con ellos fácilmente. La trama, aunque sencilla, está bien desarrollada y tiene giros interesantes que mantienen al lector enganchado hasta el final. Además, la crítica social que subyace en la obra es muy acertada y hace que la novela corta tenga un valor más allá del puro entretenimiento.</p>
+        <p><strong>Conclusión:</strong> En definitiva, La tía Julia y el escribidor es una novela corta que destaca por su estilo, personajes y trama. Vargas Llosa demuestra una vez más su habilidad para crear historias memorables y profundas en un espacio reducido. Sin duda, una obra que todo amante de la literatura debería leer.</p>
+        <div class="source">Autora, Lema, M. Tomado de: https://significalogia.com/ejemplo-de-resena-literaria-de-novela-corta-guia-completa/</div>
+      </div>
+    </div>`
+};
+
+// ─── QUESTIONS ────────────────────────────────────────────────────────────────
+const QUESTIONS = [
+// ═══════════════════ CUADERNILLO 1 ═══════════════════
+{id:'C1-1',cuad:'C1',passage:'primer_amor',
+ text:'De acuerdo con el texto, ¿cuándo visita el protagonista a la mujer?',
+ opts:['Un domingo','Después de las dos','Un miércoles','Antes de hablar con la camarera'],ans:0},
+{id:'C1-2',cuad:'C1',passage:'primer_amor',
+ text:'De acuerdo con el texto, la mujer es:',
+ opts:['Sociable y buena','Encantadora y tímida','Bonita y encantadora','Decidida y perseverante'],ans:2},
+{id:'C1-3',cuad:'C1',passage:'primer_amor',
+ text:'Según el texto, ¿quién considera que el ramo de rosas era muy grande?',
+ opts:['La mujer','La doméstica','El protagonista','El padre del protagonista'],ans:2},
+{id:'C1-4',cuad:'C1',passage:'ciudad_campo',
+ text:'¿Qué función cumple la palabra "pero" en la primera oración del texto?',
+ opts:['Une dos ideas similares','Explica dos ideas similares','Opone dos ideas diferentes','Concluye dos ideas diferentes'],ans:2},
+{id:'C1-5',cuad:'C1',passage:'ciudad_campo',
+ text:'La frase "las personas que viven en las ciudades pueden aprovechar las últimas comodidades e instalaciones de vanguardia" significa que:',
+ opts:['Las personas se benefician de la cercanía de amigos y parientes en la ciudad','Las personas se benefician de las ventajas de ahorro de tiempo en la ciudad','Las personas se benefician de las facilidades y de la modernidad en la ciudad','Las personas se benefician del confort de las instalaciones culturales en la ciudad'],ans:2},
+{id:'C1-6',cuad:'C1',passage:'ciudad_campo',
+ text:'¿Cuál de las siguientes es una estrategia que utiliza el autor para defender la idea central del texto?',
+ opts:['Usa citas de autoridades','Usa preguntas retóricas','Usa comparaciones','Usa anécdotas'],ans:2},
+{id:'C1-7',cuad:'C1',passage:'crocante',
+ text:'Considere el fragmento: "Colocar una base de crocante de papa y batata, sobre ella el salteado y luego un poco de queso crema con semillas de sésamo". ¿Qué relación tiene con la imagen del plato?',
+ opts:['La imagen representa visualmente el primer paso de la preparación','La imagen representa la cocción que se debe hacer con los ingredientes','La imagen representa el orden en que se deben disponer las mezclas de la receta','La imagen representa separadamente los ingredientes que son listados en el fragmento'],ans:2},
+{id:'C1-8',cuad:'C1',passage:'crocante',
+ text:'¿Qué relación tienen las imágenes y las flechas que las acompañan en la receta?',
+ opts:['Las flechas indican el orden en que se deben emplear los ingredientes representados por las imágenes','Las flechas indican la distribución en la mesa de los ingredientes','Las imágenes representan los ingredientes y las cantidades señaladas por las flechas','Las imágenes representan el aspecto que deben tener los ingredientes señalados por las flechas'],ans:0},
+{id:'C1-9',cuad:'C1',passage:'crocante',
+ text:'¿Qué relación tienen las dos imágenes de la papa y la batata?',
+ opts:['Ambos ilustran el tamaño de los ingredientes del crocante','Representan los ingredientes que deben ponerse sobre el crocante','Representan la cantidad de cada ingrediente que debe usarse','Ambos ilustran ingredientes principales del crocante'],ans:3},
+{id:'C1-10',cuad:'C1',passage:'romeo',
+ text:'De acuerdo con el texto, ¿dónde se hallaron cinco ranas acuáticas de Sehuencas?',
+ opts:['En un bosque nublado de Bolivia','En un conservatorio de esta especie','En un bosque nublado de Sehuencas','En un lugar de cautiverio de esta especie'],ans:0},
+{id:'C1-11',cuad:'C1',passage:'romeo',
+ text:'¿Cuál es el tema principal del texto sobre Romeo, la rana acuática?',
+ opts:['La preservación de las ranas acuáticas de Sehuencas','Las donaciones en San Valentín para la conservación','La carrera científica de Teresa Camacho Badani','La historia de cómo Romeo se quedó sin pareja'],ans:0},
+{id:'C1-12',cuad:'C1',passage:'romeo',
+ text:'¿Cuál de las siguientes opciones resume correctamente el texto sobre Romeo?',
+ opts:['Aunque hasta hace poco se pensaba que ya no existían las ranas de Sehuencas, gracias a una expedición se encontraron cinco ejemplares. Esto permitirá que Romeo pueda tener pareja y reproducirse.','Las investigaciones de Teresa Camacho Badani han permitido mayor conocimiento acerca de la especie. Esto no hubiera sido posible sin el descubrimiento en Bolivia.','Las teorías de Teresa Camacho Badani han permitido mayor conocimiento. Esto permitirá que Romeo, último individuo de la especie, pueda tener descendencia prolífica.','Aunque hasta hace poco se pensaba que solo existía una rana de Sehuencas, gracias a una expedición se encontraron cinco ejemplares más. Esto permitirá salvar la especie si se lleva a cabo un programa de conservación y estudio.'],ans:3},
+{id:'C1-13',cuad:'C1',passage:'perdedor',
+ text:'En el texto "Retrato de un perdedor", Víctor Regino es:',
+ opts:['Un personaje secundario','El personaje principal','Un antagonista','El narrador'],ans:1},
+{id:'C1-14',cuad:'C1',passage:'perdedor',
+ text:'Considere: "A los treinta y siete años —admite, con un gesto de resignación—, sería absurdo que le apostara su futuro al boxeo". ¿Cuál opción dice lo mismo en otras palabras?',
+ opts:['Regino duda que pueda dejar el boxeo','Regino se siente seguro frente a su porvenir','Regino piensa que perderá la vida en la pelea','Regino entiende que su vida ya no está en el boxeo'],ans:3},
+{id:'C1-15',cuad:'C1',passage:'perdedor',
+ text:'El texto "Retrato de un perdedor" es:',
+ opts:['Una fábula, porque el relato presenta objetos como personas','Una novela, porque es un relato ficticio que tiene varios capítulos','Una crónica, porque relata hechos reales en circunstancias específicas','Un mito, porque relata un hecho imaginario ocurrido a unos personajes'],ans:2},
+{id:'C1-16',cuad:'C1',passage:'plastico',
+ text:'En el texto "En el 2050, los mares serán de plástico", ¿qué función cumple el tercer párrafo?',
+ opts:['Presentar la introducción del texto','Presentar la tesis principal del texto','Presentar una razón a favor de un argumento del texto','Presentar una conclusión de un argumento del texto'],ans:2},
+{id:'C1-17',cuad:'C1',passage:'plastico',
+ text:'¿Cuál de los siguientes enunciados presenta la tesis central del texto sobre el plástico en los mares?',
+ opts:['Por lo anterior, es necesario realizar cambios profundos en nuestra forma de vivir','El océano se ha convertido en un contenedor gigante de basura','Los principales afectados son los ecosistemas marinos, la pesca y el turismo','Esta cifra equivale a verter un camión de basura de plástico cada minuto'],ans:0},
+{id:'C1-18',cuad:'C1',passage:'plastico',
+ text:'¿Cuál de las siguientes opciones resume el cuarto párrafo del texto sobre el plástico?',
+ opts:['La contaminación de los mares debido al plástico continuará por lo menos hasta el 2050','Las organizaciones internacionales han tomado medidas para detener la contaminación de bolsas plásticas','La Unep lanzó una iniciativa global para erradicar el 99% de la fauna marina durante los próximos años','Las consecuencias del plástico en los mares pronto serán irreversibles para la vida marina'],ans:0},
+{id:'C1-19',cuad:'C1',passage:'basura',
+ text:'Según la infografía, el 12% de las proporciones por peso en una bolsa de basura pertenece a:',
+ opts:['Papel y cartón','Vidrio','Plásticos','Materia orgánica'],ans:2},
+{id:'C1-20',cuad:'C1',passage:'basura',
+ text:'Juan, estudiante de sexto, compra agua en botellas plásticas todos los días para hidratarse durante sus juegos de fútbol. De acuerdo con el texto, esta acción sería:',
+ opts:['Correcta, pues el uso de botellas plásticas es necesario para que los deportistas se mantengan hidratados','Incorrecta, porque lo adecuado es reducir el uso de plástico, utilizando un termo reusable','Correcta, pues el impacto ambiental que generan las botellas plásticas es mínimo','Incorrecta, porque el porcentaje de plástico en las bolsas de basura es menor que el porcentaje de vidrio'],ans:1},
+{id:'C1-21',cuad:'C1',passage:'basura',
+ text:'Júnior preparó recipientes para dividir los desechos según su composición durante un campamento. Según el texto, esta acción es:',
+ opts:['Correcta, porque es necesario separar la basura para poder reciclarla','Incorrecta, porque al usar varios recipientes contamina el medio ambiente','Correcta, porque así se pueden botar con mayor facilidad por una barranca','Incorrecta, porque incumple las proporciones y porcentajes sugeridos en el texto'],ans:0},
+{id:'C1-22',cuad:'C1',passage:'cola',
+ text:'De acuerdo con el texto, ¿cómo era la Cola antes de convertirse en una famosa marca?',
+ opts:['Un criminal corporativo con millones de clientes','Una sustancia que se empleaba como medicina','Más nutritiva que en la actualidad','No contenía cafeína ni cocaína'],ans:1},
+{id:'C1-23',cuad:'C1',passage:'cola',
+ text:'De acuerdo con el texto, ¿quién se opone a lo que dice Bartow Elmore en su libro sobre la compañía de refrescos?',
+ opts:['Los clientes del refresco','La autora del artículo','Los gigantes de la industria','Millones de personas'],ans:1},
+{id:'C1-24',cuad:'C1',passage:'cola',
+ text:'De acuerdo con el texto, Esther Cepeda es:',
+ opts:['El experto en bebidas y refrescos','Un personaje secundario en el texto','La autora y narradora del artículo','Una historiadora citada en el texto'],ans:2},
+{id:'C1-25',cuad:'C1',passage:'luis_pie',
+ text:'De acuerdo con el texto, ¿qué día sufrió Luis Pie la herida en su dedo?',
+ opts:['Un jueves','Un viernes','Un sábado','Un domingo'],ans:1},
+{id:'C1-26',cuad:'C1',passage:'luis_pie',
+ text:'De acuerdo con el texto, ¿cuál de las siguientes descripciones corresponde al personaje Luis Pie?',
+ opts:['Es un médico especializado en el cuidado del pie','Es un político haitiano apreciado por sus compatriotas','Es el propietario de una colonia llamada Josefita','Es un trabajador que vive de cortar caña'],ans:3},
+{id:'C1-27',cuad:'C1',passage:'luis_pie',
+ text:'Considere: "Un golpe de aire apagó el fósforo, y el haitiano encendió otro". ¿A qué se refiere el autor con la expresión "un golpe de aire"?',
+ opts:['A un veloz movimiento','A un profundo suspiro','A un violento huracán','A un leve viento'],ans:3},
+{id:'C1-28',cuad:'C1',passage:'melancolia',
+ text:'¿Qué hace el autor para convencer al lector del texto sobre la verdad de su idea central?',
+ opts:['Defender una emoción que suele ser subvalorada','Dirigirse explícitamente para un público femenino','Justificar la fragilidad de la condición humana','Comparar el dolor del hombre y la mujer'],ans:0},
+{id:'C1-29',cuad:'C1',passage:'melancolia',
+ text:'¿Qué significa la palabra "melancolía" en el último párrafo del texto?',
+ opts:['Tristeza','Angustia','Depresión','Culpa'],ans:0},
+{id:'C1-30',cuad:'C1',passage:'melancolia',
+ text:'¿Cuál de los siguientes enunciados expresa una opinión similar a la del autor del texto sobre la melancolía?',
+ opts:['Tratar a un melancólico como enfermo es normal, pues la melancolía es similar a otras enfermedades','La alegría es siempre un estado deseable, ya que evita la presencia de la melancolía entre estados de gozo','La alegría es siempre un estado indeseable, debido a que no evita la presencia de la melancolía en la vida','Tratar a un melancólico como enfermo es reprochable, porque también se le hará sentir culpable'],ans:3},
+{id:'C1-31',cuad:'C1',passage:'crocante',
+ text:'Considere los fragmentos: 1. "Pelar las papas y las batatas. Rallar y mezclar ambas, luego incorporar el almidón amasado con las manos." 2. "Salpimentar y formar un disco de 8 cm de diámetro." ¿Cuál es la relación entre 1 y 2?',
+ opts:['2 indica lo que debe hacerse con la mezcla descrita en 1','1 señala lo que debe hacerse para dar forma al disco descrito en 2','2 señala lo que debe hacerse con los ingredientes que no se mencionan en 1','1 describe con detalle lo que se debe hacer luego de formar el disco descrito en 2'],ans:0},
+{id:'C1-32',cuad:'C1',passage:'crocante',
+ text:'De acuerdo con las instrucciones, colocar los vegetales sobre la base crocante de papa y batatas es una acción:',
+ opts:['Correcta, porque los vegetales son lo último que se agrega','Correcta, porque sobre la base crocante debe ir el salteado','Incorrecta, porque los vegetales son lo último que se agrega','Incorrecta, porque sobre la base crocante debe ir el salteado'],ans:3},
+{id:'C1-33',cuad:'C1',passage:'crocante',
+ text:'Según el texto, ¿qué se debe hacer con las semillas de sésamo?',
+ opts:['Amasarlas con el almidón para formar el disco','Salpimentarlas y cocinarlas en un sartén con aceite de oliva','Mezclarlas con el queso crema para ponerlo sobre el salteado','Saltearlas junto con los vegetales para ponerlos sobre el crocante'],ans:2},
+{id:'C1-34',cuad:'C1',passage:'senor_papas',
+ text:'De acuerdo con el texto, el "tesoro enterrado de los Andes" es:',
+ opts:['La papa en todas sus variedades','El conocimiento que tiene el campesino Julio Hancco','La variedad de metales preciosos que yacen en el subsuelo','Un tipo nuevo de papa que ha perdido su identidad con el tiempo'],ans:0},
+{id:'C1-35',cuad:'C1',passage:'senor_papas',
+ text:'Según el texto, el Señor de las Papas es:',
+ opts:['El padre de Julio Hancco','Un campesino de los Andes','El alcalde de Cuzco','Un apodo de Thomas Jefferson'],ans:1},
+{id:'C1-36',cuad:'C1',passage:'senor_papas',
+ text:'Considere: 1. "La papa es el manjar que en el siglo XIX Thomas Jefferson servía frito a sus invitados en la Casa Blanca." 2. "La raíz de la flor morada que María Antonieta lucía en el cabello para pasear por los jardines de Versalles." ¿Cuál es la relación entre 1 y 2?',
+ opts:['1 es una razón a favor de 2','1 y 2 son ejemplos que ilustran una misma idea','2 es una razón a favor de 1','1 y 2 son ejemplos que apoyan ideas contradictorias'],ans:1},
+{id:'C1-37',cuad:'C1',passage:'selfie',
+ text:'¿Cuál palabra expresa la idea contraria a "fluorescentes", usada en el 2do paso del texto?',
+ opts:['Brillantes','Claros','Luminosos','Oscuros'],ans:3},
+{id:'C1-38',cuad:'C1',passage:'selfie',
+ text:'En el texto, la expresión "Cuando tomes una foto bajo la luz solar directa, trata de bloquear el sol con la cabeza", el autor la dice para:',
+ opts:['Establecer un diálogo con la persona que tome una foto','Dar una sugerencia a la persona al momento de tomarse una foto','Explicar las poses que una persona debe adoptar al hacerse un selfie','Describir los mejores espacios que deben utilizar al tomarse un selfie'],ans:1},
+{id:'C1-39',cuad:'C1',passage:'selfie',
+ text:'¿Cuál es la función de la expresión "Cómo tomar una buena foto" en el texto?',
+ opts:['Nombrar el título del texto','Citar fuentes de información del texto','Aportar información adicional al texto','Describir la imagen para darle sentido al texto'],ans:0},
+{id:'C1-40',cuad:'C1',passage:'selfie',
+ text:'El enunciado: "Para tomarte un selfie la cara y los ojos deben ubicarse en una esquina superior o inferior del lado derecho o izquierdo del encuadre para que la foto quede bonita" sintetiza el paso:',
+ opts:['Primero','Segundo','Tercero','Cuarto'],ans:0},
+{id:'C1-41',cuad:'C1',passage:'selfie',
+ text:'De acuerdo con el texto, "Para hacer un buen balance de colores, sostener un objeto blanco dentro del encuadre del selfie" es una acción:',
+ opts:['Correcta, porque permitirá captar la figura en el encuadre','Incorrecta, porque le arroja una sombra al encuadre','Correcta, porque posibilita balancear los tonos','Incorrecta, porque se puede eliminar la imagen'],ans:2},
+{id:'C1-42',cuad:'C1',passage:'selfie',
+ text:'¿Cuál de las siguientes es una estrategia que se utiliza en el texto para instruir al lector al momento de tomarse una foto?',
+ opts:['Explica la diferencia entre una foto normal y un selfie','Argumenta su opinión sobre la importancia de tomarse una foto','Define las diferentes formas de tomarse diferentes fotos','Ordena una serie de pasos que se deben seguir'],ans:3},
+
+// ═══════════════════ CUADERNILLO 2 ═══════════════════
+{id:'C2-1',cuad:'C2',passage:'luis_pie',
+ text:'De acuerdo con el texto, ¿qué día sufrió Luis Pie la herida en su dedo?',
+ opts:['Un jueves','Un viernes','Un sábado','Un domingo'],ans:1},
+{id:'C2-2',cuad:'C2',passage:'luis_pie',
+ text:'De acuerdo con el texto, ¿cuál de las siguientes descripciones corresponde al personaje Luis Pie?',
+ opts:['Es un médico especializado en el cuidado del pie','Es un político haitiano apreciado por sus compatriotas','Es el propietario de una colonia llamada Josefita','Es un trabajador que vive de cortar caña'],ans:3},
+{id:'C2-3',cuad:'C2',passage:'luis_pie',
+ text:'Considere el fragmento: "Un golpe de aire apagó el fósforo, y el haitiano encendió otro". ¿A qué se refiere el autor con la expresión "un golpe de aire"?',
+ opts:['A un veloz movimiento','A un profundo suspiro','A un violento huracán','A un leve viento'],ans:3},
+{id:'C2-4',cuad:'C2',passage:'melancolia',
+ text:'¿Qué hace el autor para convencer al lector del texto sobre la verdad de su idea central?',
+ opts:['Defender una emoción que suele ser subvalorada','Dirigirse explícitamente para un público femenino','Justificar la fragilidad de la condición humana','Comparar el dolor del hombre y la mujer'],ans:0},
+{id:'C2-5',cuad:'C2',passage:'melancolia',
+ text:'¿Qué significa la palabra "melancolía" en el último párrafo del texto?',
+ opts:['Tristeza','Angustia','Depresión','Culpa'],ans:0},
+{id:'C2-6',cuad:'C2',passage:'melancolia',
+ text:'¿Cuál de los siguientes enunciados expresa una opinión similar a la del autor del texto?',
+ opts:['Tratar a un melancólico como enfermo es normal, pues la melancolía es similar a otras enfermedades','La alegría es siempre un estado deseable, ya que evita la presencia de la melancolía entre estados de gozo','La alegría es siempre un estado indeseable, debido a que no evita la presencia de la melancolía en la vida','Tratar a un melancólico como enfermo es reprochable, porque también se le hará sentir culpable'],ans:3},
+{id:'C2-7',cuad:'C2',passage:'crocante',
+ text:'Considere los fragmentos: 1. "Pelar las papas y las batatas. Rallar y mezclar ambas, luego incorporar el almidón amasado con las manos." 2. "Salpimentar y formar un disco de 8 cm de diámetro." ¿Cuál es la relación entre 1 y 2?',
+ opts:['2 indica lo que debe hacerse con la mezcla descrita en 1','1 señala lo que debe hacerse para dar forma al disco descrito en 2','2 señala lo que debe hacerse con los ingredientes que no se mencionan en 1','1 describe con detalle lo que se debe hacer luego de formar el disco descrito en 2'],ans:0},
+{id:'C2-8',cuad:'C2',passage:'crocante',
+ text:'De acuerdo con las instrucciones, colocar los vegetales sobre la base crocante de papa y batatas es una acción:',
+ opts:['Correcta, porque los vegetales son lo último que se agrega','Correcta, porque sobre la base crocante debe ir el salteado','Incorrecta, porque los vegetales son lo último que se agrega','Incorrecta, porque sobre la base crocante debe ir el salteado'],ans:3},
+{id:'C2-9',cuad:'C2',passage:'crocante',
+ text:'Según el texto, ¿qué se debe hacer con las semillas de sésamo?',
+ opts:['Amasarlas con el almidón para formar el disco','Salpimentarlas y cocinarlas en un sartén con aceite de oliva','Mezclarlas con el queso crema para ponerlo sobre el salteado','Saltearlas junto con los vegetales para ponerlos sobre el crocante'],ans:2},
+{id:'C2-10',cuad:'C2',passage:'senor_papas',
+ text:'De acuerdo con el texto, el "tesoro enterrado de los Andes" es:',
+ opts:['La papa en todas sus variedades','El conocimiento que tiene el campesino Julio Hancco','La variedad de metales preciosos que yacen en el subsuelo','Un tipo nuevo de papa que ha perdido su identidad con el tiempo'],ans:0},
+{id:'C2-11',cuad:'C2',passage:'senor_papas',
+ text:'Según el texto, el Señor de las Papas es:',
+ opts:['El padre de Julio Hancco','Un campesino de los Andes','El alcalde de Cuzco','Un apodo de Thomas Jefferson'],ans:1},
+{id:'C2-12',cuad:'C2',passage:'senor_papas',
+ text:'Considere: 1. "La papa es el manjar que en el siglo XIX Thomas Jefferson servía frito a sus invitados en la Casa Blanca." 2. "La raíz de la flor morada que María Antonieta lucía en el cabello para pasear por los jardines de Versalles." ¿Cuál es la relación entre 1 y 2?',
+ opts:['1 es una razón a favor de 2','1 y 2 son ejemplos que ilustran una misma idea','2 es una razón a favor de 1','1 y 2 son ejemplos que apoyan ideas contradictorias'],ans:1},
+{id:'C2-13',cuad:'C2',passage:'dias_perdidos',
+ text:'Para la redacción del texto "Los días perdidos", el autor se basó en hechos:',
+ opts:['Ficticios','Que ocurrirán en el futuro','Históricos documentados','Contemporáneos'],ans:0},
+{id:'C2-14',cuad:'C2',passage:'dias_perdidos',
+ text:'¿Qué sentido o significado figurado le dio el autor a las cajas en "Los días perdidos"?',
+ opts:['Representaban las acciones de Ernst','Personificaban los secretos del operario','Figuraban los objetos inútiles de Ernst','Simbolizaban los objetos de la casa de Ernst'],ans:0},
+{id:'C2-15',cuad:'C2',passage:'dias_perdidos',
+ text:'Ordena los hechos según fueron sucediendo: (1) Con él desaparecieron el camión y las cajas. (2) Le pagaré lo que me pida. (3) Ernst le siguió en el coche. (4) Tus días, tus días están perdidos. (5) Él no tiene tiempo para ir a verlo.',
+ opts:['2-4-3-1-5','4-2-1-5-3','1-2-3-4-5','5-4-1-2-3'],ans:1},
+{id:'C2-16',cuad:'C2',passage:'pascal',
+ text:'De acuerdo con el texto de Pascal, ¿qué función cumple la expresión "Así" en "Así, está siempre dividido y opuesto a sí mismo"?',
+ opts:['Adiciona una razón a favor de lo dicho en el párrafo','Establece una contraposición a lo dicho en el párrafo','Sirve para introducir la conclusión a la que llega el párrafo','Menciona la causa de los efectos que se aluden en el párrafo'],ans:2},
+{id:'C2-17',cuad:'C2',passage:'pascal',
+ text:'Considere: 1. "Unos han querido renunciar a las pasiones y llegar a ser dioses." 2. "Otros han querido renunciar a la razón y llegar a ser bestias." ¿Cuál es la relación entre los dos enunciados?',
+ opts:['Los dos dicen lo mismo','Los dos se complementan','El segundo muestra una razón a favor del primero','El primero muestra una razón en contra del segundo'],ans:1},
+{id:'C2-18',cuad:'C2',passage:'pascal',
+ text:'El autor afirma que (1) al tener pasiones y razón no se puede estar sin guerra porque (2) no se puede tener paz con lo uno sin tener guerra con lo otro. ¿Es (2) un buen argumento para defender lo dicho en (1)?',
+ opts:['Sí, porque la razón y las pasiones son estados del alma','No, porque la razón y las pasiones son necesarias para la paz','No, porque (1) indica que la guerra es un estado natural del humano','Sí, porque (2) implica que siempre va a haber guerra con lo uno o lo otro'],ans:3},
+{id:'C2-19',cuad:'C2',passage:'planeta',
+ text:'De acuerdo con el texto, tomar un baño durante un largo periodo de tiempo es una acción:',
+ opts:['Correcta, porque el aseo personal es muy importante','Correcta, porque favorece el uso de productos locales','Incorrecta, porque constituye un uso irresponsable del agua','Incorrecta, porque puede fomentar el comercio injusto'],ans:2},
+{id:'C2-20',cuad:'C2',passage:'planeta',
+ text:'Una familia numerosa cuenta con sólo un tanque de basura para todos los desechos que produce. De acuerdo con la infografía, ¿qué puede hacer la familia para cuidar el planeta?',
+ opts:['La familia debe continuar arrojando los desechos en el tanque de basura para reciclar de manera efectiva','La familia debe sacar la basura diariamente para no acumular tantos residuos y así evitar malos olores','La familia debe tener otro tanque de basura para poder separar los residuos orgánicos de los inorgánicos','La familia debe adquirir un tanque más grande para no dejar desechos ni basura en el suelo'],ans:2},
+{id:'C2-21',cuad:'C2',passage:'planeta',
+ text:'¿Qué hace el autor del texto con el enunciado "Transpórtate en bici"?',
+ opts:['Expresa una afirmación','Comunica una orden','Cuestiona al lector','Da una recomendación'],ans:1},
+{id:'C2-22',cuad:'C2',passage:'nasa',
+ text:'¿Cuál de las siguientes ideas se encuentra en la introducción del texto sobre la NASA?',
+ opts:['Los planetas son del tamaño de la Tierra','La NASA va a seguir estudiando los planetas','La superficie permite la presencia de agua líquida','La vida puede haber evolucionado en algunos planetas'],ans:3},
+{id:'C2-23',cuad:'C2',passage:'nasa',
+ text:'El propósito del autor con el texto sobre la NASA es:',
+ opts:['Informarnos acerca del tamaño de la Tierra','Presentar la descripción precisa de los planetas','Informarnos acerca del nuevo descubrimiento','Presentar los argumentos que confirman la vida en otro planeta'],ans:2},
+{id:'C2-24',cuad:'C2',passage:'nasa',
+ text:'¿Qué palabra puede sustituir la que está subrayada ("orbitan") en el segundo párrafo sin cambiar el sentido del texto?',
+ opts:['Giran','Rodean','Chocan','Permanecen'],ans:0},
+{id:'C2-25',cuad:'C2',passage:'perdedor',
+ text:'En el texto "Retrato de un perdedor", Víctor Regino es:',
+ opts:['Un personaje secundario','El personaje principal','Un antagonista','El narrador'],ans:1},
+{id:'C2-26',cuad:'C2',passage:'perdedor',
+ text:'Considere: "A los treinta y siete años —admite, con un gesto de resignación—, sería absurdo que le apostara su futuro al boxeo". ¿Cuál opción dice lo mismo en otras palabras?',
+ opts:['Regino duda que pueda dejar el boxeo','Regino se siente seguro frente a su porvenir','Regino piensa que perderá la vida en la pelea','Regino entiende que su vida ya no está en el boxeo'],ans:3},
+{id:'C2-27',cuad:'C2',passage:'perdedor',
+ text:'El texto "Retrato de un perdedor" es:',
+ opts:['Una fábula, porque el relato presenta objetos como personas','Una novela, porque es un relato ficticio que tiene varios capítulos','Una crónica, porque relata hechos reales en circunstancias específicas','Un mito, porque relata un hecho imaginario ocurrido a unos personajes'],ans:2},
+{id:'C2-28',cuad:'C2',passage:'plastico',
+ text:'En el texto "En el 2050, los mares serán de plástico", ¿qué función cumple el tercer párrafo?',
+ opts:['Presentar la introducción del texto','Presentar la tesis principal del texto','Presentar una razón a favor de un argumento del texto','Presentar una conclusión de un argumento del texto'],ans:2},
+{id:'C2-29',cuad:'C2',passage:'plastico',
+ text:'¿Cuál de los siguientes enunciados presenta la tesis central del texto sobre el plástico?',
+ opts:['Por lo anterior, es necesario realizar cambios profundos en nuestra forma de vivir','El océano se ha convertido en un contenedor gigante de basura','Los principales afectados son los ecosistemas marinos, la pesca y el turismo','Esta cifra equivale a verter un camión de basura de plástico cada minuto'],ans:0},
+{id:'C2-30',cuad:'C2',passage:'plastico',
+ text:'¿Cuál de las siguientes opciones resume el cuarto párrafo del texto sobre el plástico?',
+ opts:['La contaminación de los mares debido al plástico continuará por lo menos hasta el 2050','Las organizaciones internacionales han tomado medidas para detener la contaminación de bolsas plásticas','La Unep lanzó una iniciativa global para erradicar el 99% de la fauna marina durante los próximos años','Las consecuencias del plástico en los mares pronto serán irreversibles para la vida marina'],ans:0},
+{id:'C2-31',cuad:'C2',passage:'basura',
+ text:'Según la infografía de reciclaje, el 12% de las proporciones por peso en una bolsa de basura pertenece a:',
+ opts:['Papel y cartón','Vidrio','Plásticos','Materia orgánica'],ans:2},
+{id:'C2-32',cuad:'C2',passage:'basura',
+ text:'Juan, estudiante de sexto, compra agua en botellas plásticas todos los días para hidratarse durante sus juegos de fútbol. De acuerdo con el texto, esta acción sería:',
+ opts:['Correcta, pues el uso de botellas plásticas es necesario para que los deportistas se mantengan hidratados','Incorrecta, porque lo adecuado es reducir el uso de plástico, utilizando un termo reusable','Correcta, pues el impacto ambiental que generan las botellas plásticas es mínimo','Incorrecta, porque el porcentaje de plástico en las bolsas de basura es menor que el porcentaje de vidrio'],ans:1},
+{id:'C2-33',cuad:'C2',passage:'basura',
+ text:'Júnior preparó recipientes para dividir los desechos según su composición en un campamento escolar. Según el texto, esta acción es:',
+ opts:['Correcta, porque es necesario separar la basura para poder reciclarla','Incorrecta, porque al usar varios recipientes contamina el medio ambiente','Correcta, porque así se pueden botar con mayor facilidad por una barranca','Incorrecta, porque incumple las proporciones y porcentajes sugeridos en el texto'],ans:0},
+{id:'C2-34',cuad:'C2',passage:'cola',
+ text:'De acuerdo con el texto, ¿cómo era la Cola antes de convertirse en una famosa marca?',
+ opts:['Un criminal corporativo con millones de clientes','Una sustancia que se empleaba como medicina','Más nutritiva que en la actualidad','No contenía cafeína ni cocaína'],ans:1},
+{id:'C2-35',cuad:'C2',passage:'cola',
+ text:'De acuerdo con el texto, ¿quién se opone a lo que dice Bartow Elmore en su libro sobre la compañía de refrescos?',
+ opts:['Los clientes del refresco','La autora del artículo','Los gigantes de la industria','Millones de personas'],ans:1},
+{id:'C2-36',cuad:'C2',passage:'cola',
+ text:'De acuerdo con el texto, Esther Cepeda es:',
+ opts:['El experto en bebidas y refrescos','Un personaje secundario en el texto','La autora y narradora del artículo','Una historiadora citada en el texto'],ans:2},
+{id:'C2-37',cuad:'C2',passage:'julia',
+ text:'¿Cuál de las siguientes palabras sustituye a "escritor" usada en la introducción del texto?',
+ opts:['Letrado','Poeta','Autor','Trovador'],ans:2},
+{id:'C2-38',cuad:'C2',passage:'julia',
+ text:'¿Cuál es la intención del autor al decir "una obra que todo amante de la literatura debería leer"?',
+ opts:['Motivar a la lectura','Darle publicidad a la obra','Explicar una historia de amor','Dar a conocer el pensamiento del autor'],ans:0},
+{id:'C2-39',cuad:'C2',passage:'julia',
+ text:'De acuerdo con el texto, ¿quién apoya la idea de que la novela "La tía Julia" es corta, ágil e interesante?',
+ opts:['Mario Vargas Llosa','María Lema','El joven Varguitas','La tía Julia'],ans:1},
+{id:'C2-40',cuad:'C2',passage:'julia',
+ text:'De acuerdo con el texto, "María Lema" es:',
+ opts:['Quien se enamora del joven Varguitas','Una aliada de La tía Julia','La autora del texto','Quien publica la obra de Mario Vargas Llosa'],ans:2},
+{id:'C2-41',cuad:'C2',passage:'julia',
+ text:'El texto anterior, por sus características, es:',
+ opts:['Un artículo argumentativo','Una historia familiar de amor','Un artículo de opinión','Una reseña literaria'],ans:3},
+{id:'C2-42',cuad:'C2',passage:'julia',
+ text:'¿Cuál es el propósito del texto sobre "La tía Julia y el escribidor"?',
+ opts:['Describir la historia de amor contenida en la novela','Destacar los aspectos más relevantes de la novela','Indicar al lector los pasos para leer la novela','Instruir al lector sobre cómo leer la novela'],ans:1}
+];
+
+let state={};
+let currentFilter='all';
+let renderedPassages={};
+
+function init(){
+  QUESTIONS.forEach(q=>{state[q.id]={selected:null,correct:null};});
+  document.getElementById('s-total').textContent=QUESTIONS.length;
+  renderAll();
+  updateStats();
+}
+
+function renderAll(){
+  const c=document.getElementById('qc');
+  c.innerHTML='';
+  renderedPassages={};
+  let lastCuad='';
+
+  QUESTIONS.forEach((q,idx)=>{
+    // Cuadernillo section header
+    if(q.cuad!==lastCuad){
+      lastCuad=q.cuad;
+      const sh=document.createElement('div');
+      sh.className='section-header';
+      sh.dataset.cuad=q.cuad;
+      sh.innerHTML=`<h2>${q.cuad==='C1'?'📘 Cuadernillo 1':'📗 Cuadernillo 2'}</h2><p>Lengua Española · Sexto Secundaria · Primera Convocatoria, Junio 2024</p>`;
+      c.appendChild(sh);
+    }
+
+    // Passage (show once per passage per cuad)
+    const pkey=q.cuad+'-'+q.passage;
+    if(!renderedPassages[pkey] && PASSAGES[q.passage]){
+      renderedPassages[pkey]=true;
+      const pw=document.createElement('div');
+      pw.dataset.cuad=q.cuad;
+      pw.dataset.passage=q.passage;
+      pw.innerHTML=PASSAGES[q.passage];
+      c.appendChild(pw);
+    }
+
+    // Question card
+    const letters=['A','B','C','D'];
+    const card=document.createElement('div');
+    card.className='q-card';
+    card.id='card-'+q.id;
+    card.dataset.cuad=q.cuad;
+
+    const optsHtml=q.opts.map((o,i)=>`
+      <button class="opt-btn" id="opt-${q.id}-${i}" onclick="answer('${q.id}',${i})">
+        <span class="opt-letter">${letters[i]}</span><span>${o}</span>
+      </button>`).join('');
+
+    card.innerHTML=`
+      <div class="q-header">
+        <span class="q-num">${q.cuad} · #${idx+1}</span>
+        <div>
+          <div class="q-meta">
+            <span class="q-tag">${q.cuad==='C1'?'Cuadernillo 1':'Cuadernillo 2'}</span>
+          </div>
+          <div class="q-text">${q.text}</div>
+        </div>
+      </div>
+      <div class="q-options">${optsHtml}</div>
+      <div class="q-feedback" id="fb-${q.id}"></div>`;
+    c.appendChild(card);
+  });
+  applyFilter(currentFilter);
+}
+
+function answer(id,selected){
+  const s=state[id];
+  if(s.selected!==null)return;
+  const q=QUESTIONS.find(x=>x.id===id);
+  const correct=selected===q.ans;
+  s.selected=selected;s.correct=correct;
+  const letters=['A','B','C','D'];
+  for(let i=0;i<q.opts.length;i++){
+    const btn=document.getElementById('opt-'+id+'-'+i);
+    btn.disabled=true;
+    if(i===q.ans)btn.classList.add('correct');
+    else if(i===selected&&!correct)btn.classList.add('wrong');
+  }
+  const fb=document.getElementById('fb-'+id);
+  fb.classList.add('show');
+  if(correct){fb.className='q-feedback show ok';fb.innerHTML='✅ ¡Correcto!';}
+  else{fb.className='q-feedback show fail';fb.innerHTML=`❌ Incorrecto. La respuesta correcta es <strong>${letters[q.ans]}. ${q.opts[q.ans]}</strong>`;}
+  document.getElementById('card-'+id).classList.add(correct?'answered-correct':'answered-wrong');
+  updateStats();checkDone();
+}
+
+function updateStats(){
+  const answered=Object.values(state).filter(s=>s.selected!==null).length;
+  const correct=Object.values(state).filter(s=>s.correct===true).length;
+  const wrong=Object.values(state).filter(s=>s.correct===false).length;
+  const total=QUESTIONS.length;
+  const pct=total?Math.round(answered/total*100):0;
+  document.getElementById('s-ans').textContent=answered;
+  document.getElementById('s-ok').textContent=correct;
+  document.getElementById('s-fail').textContent=wrong;
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-pct').textContent=pct+'%';
+}
+
+function checkDone(){
+  if(Object.values(state).filter(s=>s.selected!==null).length===QUESTIONS.length)showResults();
+}
+
+function showResults(){
+  const correct=Object.values(state).filter(s=>s.correct===true).length;
+  const total=QUESTIONS.length;
+  const pct=Math.round(correct/total*100);
+  document.getElementById('res-pct').textContent=pct+'%';
+  document.getElementById('res-ok').textContent=correct;
+  document.getElementById('res-fail').textContent=total-correct;
+  document.getElementById('res-total').textContent=total;
+  const panel=document.getElementById('results-panel');
+  panel.classList.add('show');
+  panel.scrollIntoView({behavior:'smooth'});
+}
+
+function retryQuiz(){
+  QUESTIONS.forEach(q=>{state[q.id]={selected:null,correct:null};});
+  document.getElementById('results-panel').classList.remove('show');
+  renderedPassages={};
+  renderAll();updateStats();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function filterQ(filter,btn){
+  currentFilter=filter;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilter(filter);
+}
+
+function applyFilter(filter){
+  // Show/hide section headers and passages
+  document.querySelectorAll('[data-cuad]').forEach(el=>{
+    if(el.classList.contains('q-card')||el.classList.contains('section-header'))return;
+    const cuad=el.dataset.cuad;
+    if(filter==='all'||filter==='pendiente'||filter==='correcta'||filter==='incorrecta')el.style.display='';
+    else el.style.display=(filter===cuad)?'':'none';
+  });
+  document.querySelectorAll('.section-header').forEach(el=>{
+    const cuad=el.dataset.cuad;
+    if(filter==='all'||filter==='pendiente'||filter==='correcta'||filter==='incorrecta')el.style.display='';
+    else el.style.display=(filter===cuad)?'':'none';
+  });
+  // Show/hide question cards
+  QUESTIONS.forEach(q=>{
+    const card=document.getElementById('card-'+q.id);
+    if(!card)return;
+    const s=state[q.id];
+    let show=false;
+    if(filter==='all')show=true;
+    else if(filter==='C1')show=q.cuad==='C1';
+    else if(filter==='C2')show=q.cuad==='C2';
+    else if(filter==='pendiente')show=s.selected===null;
+    else if(filter==='correcta')show=s.correct===true;
+    else if(filter==='incorrecta')show=s.correct===false;
+    card.style.display=show?'block':'none';
+  });
+}
+
+init();
+</script>
+</body>
+</html>
